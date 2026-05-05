@@ -1413,7 +1413,7 @@ export function ChatInterfaceBuge({ onBack, initialSelectedDate }: ChatInterface
           <div className="fixed right-0 top-0 bottom-0 w-[85%] max-w-[320px] bg-[#1e1e1e] z-50 shadow-2xl animate-in slide-in-from-right">
             {/* Drawer Header */}
             <div className="flex items-center justify-between p-4 border-b border-white/10">
-              <h2 className="text-lg font-semibold text-white">设置</h2>
+              <h2 className="text-lg font-semibold text-white">补充功能</h2>
               <button 
                 onClick={() => setShowHabitDrawer(false)}
                 className="p-1 text-gray-400 hover:text-white transition-colors"

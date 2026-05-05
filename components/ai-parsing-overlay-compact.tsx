@@ -231,10 +231,6 @@ export function AiParsingOverlayCompact({
       })
     }
 
-    if (warningState.isExpired) {
-      return
-    }
-
     addTask(task)
     if (task.sourceMessageId) {
       markMessageAsProcessed(task.sourceMessageId)
@@ -262,8 +258,7 @@ export function AiParsingOverlayCompact({
   const handleAddAllNew = () => {
     const tasksToAdd = localTasks.filter(
       (task) => {
-        const warningState = warningStateById.get(task.id)
-        return !warningState?.isExpired && !isTaskInStore(task) && !isTaskInInbox(task)
+        return !isTaskInStore(task) && !isTaskInInbox(task)
       },
     )
     const plannedTasks = [...storeTasks]
@@ -406,8 +401,7 @@ export function AiParsingOverlayCompact({
     localTasks.map((task) => [task.id, getTaskWarningState(task)]),
   )
   const addableTasks = localTasks.filter((task) => {
-    const warningState = warningStateById.get(task.id)
-    return !warningState?.isExpired && !isTaskInStore(task) && !isTaskInInbox(task)
+    return !isTaskInStore(task) && !isTaskInInbox(task)
   })
   const newTasksCount = addableTasks.length
   const scheduleAlertLevel: "overlap" | "buffer" | null = localTasks.some(
@@ -626,12 +620,9 @@ export function AiParsingOverlayCompact({
                         {/* Add to Schedule */}
                         <button
                           onClick={() => handleAddSingle(task)}
-                          disabled={isExpired}
                           className={cn(
                             "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium transition-colors",
-                            isExpired
-                              ? "cursor-not-allowed border border-gray-300 bg-gray-300 text-gray-500"
-                              : "bg-[#0099FF]/15 hover:bg-[#0099FF]/25 border border-[#0099FF]/40 text-[#0099FF]"
+                            "bg-[#0099FF]/15 hover:bg-[#0099FF]/25 border border-[#0099FF]/40 text-[#0099FF]"
                           )}
                           title="添加到日程"
                         >
@@ -777,7 +768,7 @@ export function AiParsingOverlayCompact({
               </button>
             ) : (
               <button 
-                onClick={() => onSaveToTimeline(localTasks.find((task) => !task.isExpired)?.date)}
+                onClick={() => onSaveToTimeline(localTasks[0]?.date)}
                 className="flex-1 py-3 px-4 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-xl font-medium transition-colors"
               >
                 查看日程

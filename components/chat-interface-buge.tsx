@@ -992,6 +992,41 @@ export function ChatInterfaceBuge({ onBack, initialSelectedDate }: ChatInterface
   type TimelineItem = 
     | { type: 'task'; data: Task }
     | { type: 'course'; data: Course }
+  type TimelineItemWithOverlap = TimelineItem & { isOverlapping: boolean }
+
+  const getTimelineStartTime = (item: TimelineItem) => {
+    return item.type === 'task' ? item.data.time : item.data.startTime
+  }
+
+  const getTimelineEndTime = (item: TimelineItem) => {
+    return item.type === 'task'
+      ? resolveEndTime(item.data.time, item.data.endTime)
+      : item.data.endTime
+  }
+
+  const markTimelineOverlaps = (items: TimelineItem[]): TimelineItemWithOverlap[] => {
+    const markedItems: TimelineItemWithOverlap[] = [...items]
+      .sort((a, b) => timeToMinutes(getTimelineStartTime(a)) - timeToMinutes(getTimelineStartTime(b)))
+      .map((item) => {
+        if (item.type === 'task') {
+          return { type: 'task', data: item.data, isOverlapping: false }
+        }
+
+        return { type: 'course', data: item.data, isOverlapping: false }
+      })
+
+    for (let index = 0; index < markedItems.length - 1; index++) {
+      const currentItem = markedItems[index]
+      const nextItem = markedItems[index + 1]
+
+      if (timeToMinutes(getTimelineEndTime(currentItem)) > timeToMinutes(getTimelineStartTime(nextItem))) {
+        currentItem.isOverlapping = true
+        nextItem.isOverlapping = true
+      }
+    }
+
+    return markedItems
+  }
 
   const selectedDateCourses = getCoursesForDate(selectedAgentDate)
   const selectedDateTasks = tasks.filter(t => t.date === selectedAgentDate)
@@ -1001,17 +1036,7 @@ export function ChatInterfaceBuge({ onBack, initialSelectedDate }: ChatInterface
     ...selectedDateCourses.map(c => ({ type: 'course' as const, data: c }))
   ]
 
-  // Sort all items chronologically
-  const sortedTimelineItems = timelineItems.sort((a, b) => {
-    const getTime = (item: TimelineItem) => {
-      if (item.type === 'task') {
-        return item.data.time
-      } else {
-        return item.data.startTime
-      }
-    }
-    return getTime(a).localeCompare(getTime(b))
-  })
+  const sortedTimelineItems = markTimelineOverlaps(timelineItems)
 
   return (
     <div className="flex flex-col h-screen bg-[#1a1a1a]">
@@ -1266,16 +1291,17 @@ export function ChatInterfaceBuge({ onBack, initialSelectedDate }: ChatInterface
                       <CourseCard
                         key={item.data.id}
                         course={item.data}
+                        isOverlapping={item.isOverlapping}
                         selectedDate={selectedAgentDate}
                         onEditCourse={handleCourseEditRequest}
                       />
                     )
                   } else {
                     return (
-<TaskCard
+                      <TaskCard
                         key={item.data.id}
                         task={item.data}
-                        showWarning={shouldShowWarning(item.data)}
+                        showWarning={item.isOverlapping || shouldShowWarning(item.data)}
                         onComplete={handleCompleteTask}
                         onUpdateTask={updateTask}
                         allTasks={tasks}
@@ -1458,7 +1484,6 @@ export function ChatInterfaceBuge({ onBack, initialSelectedDate }: ChatInterface
                 onClick={() => {
                   setShowHabitDrawer(false)
                   setShowManualAddModal(true)
-                  setManualAddConflictError(null)
                 }}
                 className="w-full flex items-center gap-3 p-3 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-xl transition-colors"
               >
@@ -3169,13 +3194,23 @@ function CourseEditForm({
   )
 }
 
+function ConflictBadge() {
+  return (
+    <span className="flex-shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-red-600">
+      冲突
+    </span>
+  )
+}
+
 // Course Card Component - Collapsible/Accordion style with Edit functionality
 function CourseCard({ 
   course, 
+  isOverlapping = false,
   onEditCourse,
   selectedDate
 }: { 
   course: Course
+  isOverlapping?: boolean
   onEditCourse?: (courseId: string, updates: Partial<Course>, selectedDate: string) => void
   selectedDate?: string
 }) {
@@ -3208,20 +3243,35 @@ function CourseCard({
 
   return (
     <div 
-      className="backdrop-blur-xl rounded-2xl bg-gradient-to-br from-indigo-500/10 to-blue-500/10 border border-indigo-500/20 shadow-lg overflow-hidden"
+      className={cn(
+        "backdrop-blur-xl rounded-2xl overflow-hidden",
+        isOverlapping
+          ? "border border-red-500/70 bg-red-900/20 shadow-[0_0_15px_rgba(239,68,68,0.25)]"
+          : "bg-gradient-to-br from-indigo-500/10 to-blue-500/10 border border-indigo-500/20 shadow-lg",
+      )}
     >
       <button
         onClick={() => !isEditing && setIsExpanded(!isExpanded)}
         className="flex w-full flex-row items-center justify-between gap-3 px-4 py-3 text-left"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-500/25">
-            <School className="h-4 w-4 text-indigo-400" />
+          <div className={cn(
+            "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg",
+            isOverlapping ? "bg-red-500/20" : "bg-indigo-500/25",
+          )}>
+            <School className={cn(
+              "h-4 w-4",
+              isOverlapping ? "text-red-400" : "text-indigo-400",
+            )} />
           </div>
-          <p className="truncate text-sm font-medium text-white">{course.name}</p>
+          <p className="min-w-0 truncate text-sm font-medium text-white">{course.name}</p>
+          {isOverlapping && <ConflictBadge />}
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
-          <span className="font-mono text-xs font-semibold text-indigo-300/90">
+          <span className={cn(
+            "font-mono text-xs font-semibold",
+            isOverlapping ? "text-red-400" : "text-indigo-300/90",
+          )}>
             {formatTimeRange(course.startTime, course.endTime)}
           </span>
           <ChevronDown className={cn(
@@ -3236,7 +3286,10 @@ function CourseCard({
         isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
       )}>
         <div className="overflow-hidden">
-          <div className="px-4 pb-4 pt-0 space-y-3 border-t border-indigo-500/10">
+          <div className={cn(
+            "px-4 pb-4 pt-0 space-y-3 border-t",
+            isOverlapping ? "border-red-500/20" : "border-indigo-500/10",
+          )}>
           {isEditing ? (
             /* Edit Form */
             <div className="space-y-3 pt-3">
@@ -3298,10 +3351,19 @@ function CourseCard({
           ) : (
             /* View Mode */
             <div className="pt-3 space-y-3">
-              <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-3">
-                <p className="text-xs text-indigo-300/80">上课教室</p>
+              <div className={cn(
+                "rounded-xl border p-3",
+                isOverlapping ? "border-red-500/30 bg-red-500/10" : "border-indigo-500/20 bg-indigo-500/10",
+              )}>
+                <p className={cn(
+                  "text-xs",
+                  isOverlapping ? "text-red-300/90" : "text-indigo-300/80",
+                )}>上课教室</p>
                 <div className="mt-1 flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-indigo-300/80" />
+                  <MapPin className={cn(
+                    "w-3.5 h-3.5",
+                    isOverlapping ? "text-red-300/90" : "text-indigo-300/80",
+                  )} />
                   <p className="text-sm text-gray-200">{course.location}</p>
                 </div>
               </div>
@@ -3486,7 +3548,8 @@ function TaskCard({
             "h-2.5 w-2.5 flex-shrink-0 rounded-full transition-colors duration-300",
             showWarning ? "bg-red-500 animate-pulse" : "bg-sky-400"
           )} />
-          <p className="truncate text-sm font-medium text-white">{task.title}</p>
+          <p className="min-w-0 truncate text-sm font-medium text-white">{task.title}</p>
+          {showWarning && <ConflictBadge />}
           {task.reminder === "30m" && (
             <Bell className="h-3.5 w-3.5 flex-shrink-0 text-amber-400" />
           )}

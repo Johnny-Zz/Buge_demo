@@ -53,40 +53,48 @@ function formatFullDate(date: Date) {
 }
 
 export function getRelativeGroupDates(baseDate = new Date()) {
+  const yesterday = shiftDate(baseDate, -1)
   const today = cloneDate(baseDate)
   const tomorrow = shiftDate(baseDate, 1)
   const nextWeek = shiftDate(baseDate, 7)
 
   return {
+    yesterday,
     today,
     tomorrow,
     nextWeek,
+    yesterdayLabel: formatMonthDay(yesterday),
     todayLabel: formatMonthDay(today),
     tomorrowLabel: formatMonthDay(tomorrow),
+    yesterdaySlash: formatSlashDate(yesterday),
     todaySlash: formatSlashDate(today),
     tomorrowSlash: formatSlashDate(tomorrow),
     nextWeekSlash: formatSlashDate(nextWeek),
+    yesterdayFullLabel: formatFullDate(yesterday),
     todayFullLabel: formatFullDate(today),
     tomorrowFullLabel: formatFullDate(tomorrow),
+    yesterdayWeekday: CHINESE_WEEKDAYS[yesterday.getDay()],
     todayWeekday: CHINESE_WEEKDAYS[today.getDay()],
     tomorrowWeekday: CHINESE_WEEKDAYS[tomorrow.getDay()],
   }
 }
 
-export function buildSecurityGroupMessages(): GroupParseMessage[] {
+export function buildSecurityGroupMessages(baseDate = new Date()): GroupParseMessage[] {
+  const { yesterdaySlash, yesterdayFullLabel, yesterdayWeekday } = getRelativeGroupDates(baseDate)
+
   return [
     {
       id: SECURITY_MESSAGE_IDS.meetingNotice,
       text: `【奖励计划经验宣讲会通知】
 会议主题：奖励计划经验宣讲会
-会议时间：2026/04/22 14:30-16:30 (GMT+08:00)
+会议时间：${yesterdaySlash} 14:30-16:30 (GMT+08:00)
 腾讯会议链接：https://meeting.tencent.com/dm/xxxx
 腾讯会议号：xxx-xxx-xxx`,
     },
     {
       id: SECURITY_MESSAGE_IDS.scheduleNotice,
       text: `【开源安全奖励计划经验宣讲会日程】
-讲座时间：2026年4月22日（周三）14:30—16:30
+讲座时间：${yesterdayFullLabel}（${yesterdayWeekday}）14:30—16:30
 讲座方式：腾讯会议（会议室号：xxx-xxx-xxx）
 讲座流程：
 14:30—15:00 原创开源软件赛道一等奖分享
@@ -144,7 +152,7 @@ export function buildMathGroupMessages(baseDate = new Date()): GroupParseMessage
 export function buildGroupParseMessages(groupId: ParseGroupId, baseDate = new Date()): GroupParseMessage[] {
   switch (groupId) {
     case "group-1":
-      return buildSecurityGroupMessages()
+      return buildSecurityGroupMessages(baseDate)
     case "group-2":
       return buildNoticeGroupMessages(baseDate)
     case "group-4":
@@ -171,4 +179,3 @@ export function buildGroupParseInput(
     )
     .join("\n\n")
 }
-

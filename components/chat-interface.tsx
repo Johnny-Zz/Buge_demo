@@ -3,7 +3,7 @@
 import { ArrowLeft, Menu, Mic, Smile, Plus } from "lucide-react"
 import { useTaskStore } from "@/hooks/use-task-store"
 import { handleMockClick } from "@/lib/demo-feedback"
-import { SECURITY_MESSAGE_IDS } from "@/lib/group-parse-inputs"
+import { getRelativeGroupDates, SECURITY_MESSAGE_IDS } from "@/lib/group-parse-inputs"
 import { cn } from "@/lib/utils"
 import { StatusBar } from "./status-bar"
 import { SummonAgentButton } from "./summon-agent-button"
@@ -15,6 +15,7 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({ onSummonAgent, onBack, isParsing = false }: ChatInterfaceProps) {
+  const { yesterdaySlash, yesterdayFullLabel, yesterdayWeekday } = getRelativeGroupDates()
   const { processedMessageIds } = useTaskStore()
   const meetingNoticeProcessed = processedMessageIds.includes(
     SECURITY_MESSAGE_IDS.meetingNotice,
@@ -90,7 +91,7 @@ export function ChatInterface({ onSummonAgent, onBack, isParsing = false }: Chat
                 <span className="text-white">会议主题：</span>奖励计划经验宣讲会
               </p>
               <p className="text-white text-[15px] leading-relaxed">
-                <span className="text-white">会议时间：</span>2026/04/22 14:30-16:30
+                <span className="text-white">会议时间：</span>{yesterdaySlash} 14:30-16:30
               </p>
               <p className="text-white text-[15px] leading-relaxed">
                 (GMT+08:00) 中国标准时间 - 北京
@@ -171,7 +172,7 @@ export function ChatInterface({ onSummonAgent, onBack, isParsing = false }: Chat
                 <div className="space-y-3 text-xs text-gray-700">
                   <div>
                     <p className="font-medium text-gray-900">一、讲座时间</p>
-                    <p className="ml-4">2026年4月22日（周三）14:30—16:30</p>
+                    <p className="ml-4">{yesterdayFullLabel}（{yesterdayWeekday}）14:30—16:30</p>
                   </div>
                   
                   <div>

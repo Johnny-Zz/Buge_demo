@@ -1,3 +1,12 @@
 node_modules
 .next
+.DS_Store
 .env.local
+server/.venv/
+server/.env
+server/data/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+.playwright-cli/
+output/playwright/

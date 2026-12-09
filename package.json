@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "dev:planner": "bash scripts/dev-planner.sh",
+    "start:planner": "bash scripts/start-planner.sh",
+    "test:calendar": "node --test tests/planner-calendar.test.mjs",
+    "test:ai": "node --test tests/planner-ai.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -73,5 +77,6 @@
     "tailwindcss": "^4.2.0",
     "tw-animate-css": "1.3.3",
     "typescript": "5.7.3"
-  }
+  },
+  "packageManager": "pnpm@10.33.2"
 }

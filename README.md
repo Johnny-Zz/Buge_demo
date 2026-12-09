@@ -17,6 +17,17 @@ npm run dev:planner
 
 [运行说明与验收步骤](docs/planner-v1.md) 包含日常使用、SMTP 配置、自动验证及备份恢复。
 
+## 演示数据与一键重置
+
+首次演示前，或演示现场需要恢复时，先停止工作台，再运行：
+
+```bash
+bash scripts/reset_demo.sh
+npm run dev:planner
+```
+
+脚本会先把现有数据库备份到 `server/data/backups/`，再写入 20+ 条任务、固定课程、可用时间、冲突与容量风险、邮件提醒。数据以运行当天为基准；跨天演示前重新运行即可刷新日期。已有数据默认受保护，直接调用 `python scripts/seed_demo.py --backup` 也可以完成同样的初始化。
+
 ## 日常使用
 
 - **今日与周视图**展示固定安排、任务执行块、截止和已声明空档。

@@ -50,6 +50,7 @@ Next.js 与 React 提供界面，FastAPI 校验请求，Python 执行时间规�
 ## 项目文档
 
 - [运行说明与验收步骤](docs/planner-v1.md)
+- [数据库设计（表字典/ER/3NF 口径）](docs/course/database-design.md)
 - [原校园群聊原型说明](docs/buge-product-function-architecture.md)
 - [早期产品探索文档](docs/product/README.md)
 

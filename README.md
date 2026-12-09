@@ -1,59 +1,53 @@
-# 🕊️ 不鸽 (Buge) - AI 原生校园行动管家
+# 不鸽 Buge 个人时间规划工作台
 
-> 本项目为纯前端高保真 Demo，旨在展示“不鸽” AI 智能体的核心交互流与业务架构。
+帮助多事务并行的学生记录任务、安排时间，并在截止之前看清冲突和容量缺口。首版使用明确的时间规则，支持手动录入、今日及周视图、固定安排、风险处理、邮件提醒与 SQLite 数据保存。
 
-🔗 **在线体验链接**：(https://v0-ai-theta-brown.vercel.app/)
+## 本机运行
 
----
-
-## 💡 产品背景与愿景
-
-在当下碎片化信息爆炸的校园环境中，大学生面临着极高的“时间统筹认知负荷”：群聊通知繁杂易漏、课程表与临时任务频繁冲突、个人习惯难以量化追踪。
-
-**“不鸽”** 致力于将大语言模型（LLM）的泛化理解能力与 GTD（Getting Things Done）时间管理哲学深度融合，打造一个“懂上下文、懂你的习惯、懂统筹避坑”的 AI 校园日程管家。
-
-## ✨ 核心业务亮点 (Core Features)
-
-### 1. 📥 全域信息无感摄入 (Smart Inbox)
-- **QQ 群聊“一键召唤”**：智能解析群聊上下文，自动提取任务的 `[动作]`、`[时间戳]`、`[空间坐标]` 与凭证附件，支持查重防漏。
-- **自然语言模糊排程**：支持“我要去健身”、“明晚复习高数”等极简口语指令，AI 自动结合全局语境与用户习惯精准排期。
-- **动态习惯快捷键**：将用户的长期习惯提炼为高频快捷按钮，实现零摩擦的任务录入。
-
-### 2. ⚙️ 柔性任务处理枢纽 (GTD Engine)
-- **双轨收纳机制**：明确任务一键「加入日程」，待定任务一键「暂存」至专属收集栏。
-- **防呆反悔设计**：所有任务状态（入库、暂存）均支持无缝切换与一键撤回。
-- **入库前预编辑 (Inline Edit)**：支持在智能解析卡片上直接二次修正时间、地点与优先级 (P0-P2)。
-
-### 3. 📅 智能运筹与时空避险 (Conflict Radar)
-- **教务底座强约束**：无缝对接模拟课表，作为全局时间轴的底层不可侵犯资产。
-- **插空排布算法**：大模型结合底座空闲时间，进行见缝插针式的任务分配。
-- **双向冲突预警**：实时碰撞检测，当任务与课表、任务与任务发生时空重叠时，触发高亮红框警报拦截。
-
-## 🛠️ 纯前端架构与技术栈
-
-本 Demo 专注于高保真产品交互体验与前端状态流转：
-- **框架**：Next.js (App Router) + React
-- **样式**：Tailwind CSS + Radix UI (暗黑科技风设计语言)
-- **状态管理**：Zustand (单点真实数据源，实现全域视图数据的实时联动与双向绑定)
-- **原型生成**：基于 v0.dev AI 辅助构建
-
-## 📄 产品文档
-
-- [不鸽 Buge Demo PRD / 产品功能架构](docs/buge-product-function-architecture.md)
-
-## 👨‍💻 快速本地运行
-
-如果你希望在本地检视前端代码，请执行以下命令：
+需要 Node.js 22、Python 3.11+ 和 uv。首次安装前端依赖使用 pnpm 10.33.2。
 
 ```bash
-# 克隆仓库
-git clone [https://github.com/你的用户名/buge-demo.git](https://github.com/你的用户名/buge-demo.git)
+corepack pnpm install --frozen-lockfile
+uv venv server/.venv
+uv pip install --python server/.venv/bin/python -r server/requirements.txt
+npm run dev:planner
+```
 
-# 进入目录
-cd buge-demo
+打开 [工作台](http://127.0.0.1:3000)。脚本同时启动前端、Python API 和独立提醒进程，Ctrl+C 停止。
 
-# 安装依赖
-npm install
+[运行说明与验收步骤](docs/planner-v1.md) 包含日常使用、SMTP 配置、自动验证及备份恢复。
 
-# 启动本地开发服务器
-npm run dev
+## 日常使用
+
+- **今日与周视图**展示固定安排、任务执行块、截止和已声明空档。
+- **AI 录入**从文字、通知或图片提取多项任务与日程，核对草稿后批量保存。模型使用根目录 `.env.local` 中的 API 配置，现有 DeepSeek key 可直接复用，配置示例见 `.env.local.example`。
+- **任务收集箱**允许只填标题保存，随后补充截止、预计剩余时长和备注。
+- **排程校验**展示重叠对象和区间，写入时按最新日程复查。
+- **容量风险**同时考虑固定占用、已安排时间和多项任务对空档的争用。
+- **提醒与完成**由用户设置和确认，关页后由独立进程交给已启用的邮件通道。
+
+首页直接使用本机当前时间（北京时间），任务和设置保存在 `server/data/planner-real.db`。页面每 30 秒更新，在回到窗口时立即校时；查看今天时会随跨天自动切换日期。实际邮箱投递需要在 `server/.env` 配置 SMTP，随后在设置中验证收件邮箱并开启提醒。
+
+当前为本机单人版本，支持模型辅助录入。多人身份隔离属于后续阶段。
+
+## 技术结构
+
+Next.js 与 React 提供界面，FastAPI 校验请求，Python 执行时间规则，SQLite 保留数据。根页面访问 `/api/planner/*`，基础流程独立于模型配置。
+
+原校园群聊原型保存在 [/legacy](http://127.0.0.1:3000/legacy)，其说明见 [原 Demo 功能架构](docs/buge-product-function-architecture.md)。
+
+## 项目文档
+
+- [运行说明与验收步骤](docs/planner-v1.md)
+- [原校园群聊原型说明](docs/buge-product-function-architecture.md)
+- [早期产品探索文档](docs/product/README.md)
+
+## 验证
+
+```bash
+(cd server && .venv/bin/python -m pytest -q)
+./node_modules/.bin/tsc --noEmit --incremental false
+./node_modules/.bin/eslint .
+./node_modules/.bin/next build
+(cd server && .venv/bin/python -m buge.benchmark)
+```
